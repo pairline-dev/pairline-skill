@@ -1,0 +1,84 @@
+"""One preview or sync cycle. Give each account its own private SQLite file."""
+import json
+import os
+import sqlite3
+import time
+from http.client import HTTPSConnection
+from urllib.parse import urlencode
+
+BASE = "status=verified&scope=cross_platform"
+
+
+def live(query):
+    key = os.environ.get("PAIRLINE_API_KEY")
+    if not key:
+        raise RuntimeError("Check local Pairline credentials")
+    conn = HTTPSConnection("api.pairline.dev", timeout=20)
+    try:
+        conn.request("GET", "/v1/pairs?" + query, headers={"Authorization": "Bearer " + key})
+        reply = conn.getresponse()
+        body = json.load(reply) if reply.status == 200 else None
+        return reply.status, body, int(reply.getheader("Retry-After") or 5)
+    except Exception:
+        raise RuntimeError("Pairline request failed") from None
+    finally:
+        conn.close()
+
+
+def read(query, send, sleep):
+    for attempt in range(4):
+        status, page, wait = send(query)
+        if status == 200:
+            if not page.get("nextToken") or type(page["hasMore"]) is not bool:
+                raise ValueError("Invalid page")
+            return page
+        if status == 410:
+            return None
+        if status == 401:
+            raise RuntimeError("Check local Pairline credentials")
+        if status not in (429, 503) or attempt == 3:
+            raise RuntimeError(f"Pairline HTTP {status}")
+        sleep(wait)
+
+
+def preview(send=live, sleep=time.sleep):
+    page = read(BASE + "&limit=5", send, sleep)
+    if page is None:
+        raise RuntimeError("Unexpected preview expiry")
+    return page["pairs"], page["hasMore"]
+
+
+def sync(path, send=live, sleep=time.sleep):
+    db = sqlite3.connect(path)
+    try:
+        db.execute("CREATE TABLE IF NOT EXISTS stage(id TEXT PRIMARY KEY, body TEXT)")
+        db.execute("CREATE TABLE IF NOT EXISTS cursor_state(id INTEGER PRIMARY KEY, token TEXT)")
+        row = db.execute("SELECT token FROM cursor_state WHERE id=1").fetchone()
+        token = row[0] if row else None
+        catch_up = bool(token)
+        reset = False
+        while True:
+            page = read(urlencode({"token": token}) if token else BASE, send, sleep)
+            if page is None:
+                if reset or not token:
+                    raise RuntimeError("Repeated expiry")
+                with db:
+                    db.execute("DELETE FROM stage")
+                    db.execute("DELETE FROM cursor_state")
+                token, catch_up, reset = None, False, True
+                continue
+            token = page["nextToken"]
+            with db:
+                for pair in page["pairs"]:
+                    db.execute("REPLACE INTO stage VALUES (?,?)", (pair["id"], json.dumps(pair)))
+                for item in page["removed"]:
+                    db.execute("DELETE FROM stage WHERE id=?", (item["id"],))
+                db.execute("REPLACE INTO cursor_state VALUES (1,?)", (token,))
+            if page["hasMore"]:
+                catch_up = True
+            elif catch_up:
+                catch_up = False
+            else:
+                return [json.loads(r[0]) for r in db.execute("SELECT body FROM stage ORDER BY id")]
+    finally:
+        db.close()

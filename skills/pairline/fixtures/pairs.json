@@ -1,0 +1,99 @@
+{
+  "a": {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "contracts": {
+      "00000000-0000-0000-0000-000000000101": {
+        "platform": "kalshi",
+        "platformId": "SAMPLE-FED-DEC25",
+        "question": "Will the Fed cut rates in December 2025?",
+        "url": "https://kalshi.com/markets/sample/x/sample?op_market_ticker=SAMPLE-FED-DEC25"
+      },
+      "00000000-0000-0000-0000-000000000102": {
+        "platform": "predictit",
+        "platformId": "00000",
+        "question": "Will the Fed cut rates in December 2025?",
+        "url": "https://www.predictit.org/markets/detail/0000"
+      }
+    },
+    "combinations": [
+      {
+        "positions": {
+          "00000000-0000-0000-0000-000000000101": "yes",
+          "00000000-0000-0000-0000-000000000102": "no"
+        },
+        "status": "verified",
+        "confidence": "high",
+        "discoveredAt": "2025-11-03T14:05:00Z",
+        "updatedAt": "2025-11-03T14:09:00Z"
+      }
+    ]
+  },
+  "b": {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "contracts": {
+      "00000000-0000-0000-0000-000000000103": {
+        "platform": "kalshi",
+        "platformId": "SAMPLE-BTC-NOV25",
+        "question": "Will Bitcoin reach $90,000 in November 2025?",
+        "url": "https://kalshi.com/markets/sample/x/sample?op_market_ticker=SAMPLE-BTC-NOV25"
+      },
+      "00000000-0000-0000-0000-000000000104": {
+        "platform": "polymarket_us",
+        "platformId": "sample-btc-nov25",
+        "question": "Will Bitcoin reach $90,000 in November 2025?",
+        "url": "https://polymarket.us/event/sample-btc-nov25"
+      }
+    },
+    "combinations": [
+      {
+        "positions": {
+          "00000000-0000-0000-0000-000000000103": "yes",
+          "00000000-0000-0000-0000-000000000104": "no"
+        },
+        "status": "verified",
+        "confidence": "medium",
+        "discoveredAt": "2025-11-01T14:05:00Z",
+        "updatedAt": "2025-11-01T14:09:00Z"
+      }
+    ]
+  },
+  "both": {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "contracts": {
+      "00000000-0000-0000-0000-000000000101": {
+        "platform": "kalshi",
+        "platformId": "SAMPLE-FED-DEC25",
+        "question": "Will the Fed cut rates in December 2025?",
+        "url": "https://kalshi.com/markets/sample/x/sample?op_market_ticker=SAMPLE-FED-DEC25"
+      },
+      "00000000-0000-0000-0000-000000000102": {
+        "platform": "predictit",
+        "platformId": "00000",
+        "question": "Will the Fed cut rates in December 2025?",
+        "url": "https://www.predictit.org/markets/detail/0000"
+      }
+    },
+    "combinations": [
+      {
+        "positions": {
+          "00000000-0000-0000-0000-000000000101": "yes",
+          "00000000-0000-0000-0000-000000000102": "no"
+        },
+        "status": "verified",
+        "confidence": "high",
+        "discoveredAt": "2025-11-03T14:05:00Z",
+        "updatedAt": "2025-11-03T14:09:00Z"
+      },
+      {
+        "positions": {
+          "00000000-0000-0000-0000-000000000101": "no",
+          "00000000-0000-0000-0000-000000000102": "yes"
+        },
+        "status": "verified",
+        "confidence": "high",
+        "discoveredAt": "2025-11-03T14:05:00Z",
+        "updatedAt": "2025-11-03T14:09:00Z"
+      }
+    ]
+  }
+}

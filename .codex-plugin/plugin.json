@@ -1,0 +1,21 @@
+{
+  "name": "pairline",
+  "version": "1.0.0",
+  "description": "Build and test a client for Pairline’s matched contract feed.",
+  "author": {"name":"Pairline","url":"https://pairline.dev"},
+  "homepage":"https://pairline.dev",
+  "repository":"https://github.com/ckoster22/pairline-skill",
+  "skills":"./skills/",
+  "interface":{
+    "displayName":"Pairline",
+    "shortDescription":"Build and test a Pairline API client",
+    "longDescription":"Generate a first request or a persistent feed sync in your project’s language. Test withdrawals, pagination and recovery with synthetic data. Live requests run in your application.",
+    "developerName":"Pairline",
+    "category":"Developer Tools",
+    "websiteURL":"https://pairline.dev",
+    "privacyPolicyURL":"https://pairline.dev/privacy",
+    "termsOfServiceURL":"https://pairline.dev/terms",
+    "logo":"./icon.png",
+    "defaultPrompt":["Build my first Pairline request and test it offline.","Keep my local Pairline matches synchronized.","Test my Pairline client against a withdrawal during pagination."]
+  }
+}

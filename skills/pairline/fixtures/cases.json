@@ -1,0 +1,22 @@
+[
+  {"name":"preview","steps":[{"query":"status=verified&scope=cross_platform&limit=5","pairs":["a"],"next":"preview","more":true}],"expect":["a"]},
+  {"name":"sync","steps":[
+    {"query":"status=verified&scope=cross_platform","status":429,"wait":2},
+    {"query":"status=verified&scope=cross_platform","pairs":["a"],"next":"one+/=","more":true},
+    {"query":"token=one%2B%2F%3D","restart":true,"pairs":[],"next":"two","more":true},
+    {"query":"token=two","pairs":["b"],"next":"three"},
+    {"query":"token=three","status":503,"wait":3},
+    {"query":"token=three","pairs":[],"removed":["a"],"next":"four"}
+  ],"expect":["b"]},
+  {"name":"resume","steps":[
+    {"query":"token=four","pairs":["both"],"next":"five"},
+    {"query":"token=five","pairs":["a"],"removed":["b"],"next":"six"}
+  ],"expect":["a"]},
+  {"name":"expired","steps":[
+    {"query":"token=six","status":410},
+    {"query":"status=verified&scope=cross_platform","pairs":["b"],"next":"seven","more":true},
+    {"query":"token=seven","pairs":[],"next":"eight"},
+    {"query":"token=eight","pairs":[],"removed":["b"],"next":"nine"}
+  ],"expect":[]},
+  {"name":"unauthorized","steps":[{"query":"token=nine","status":401}],"error":"Check local Pairline credentials"}
+]

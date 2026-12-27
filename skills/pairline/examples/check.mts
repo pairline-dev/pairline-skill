@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { preview, sync, type Pair } from "./client.mts";
+
+const fixture = (name:string) => JSON.parse(readFileSync(new URL("../fixtures/" + name + ".json", import.meta.url), "utf8"));
+const pairs:Record<string,Pair> = fixture("pairs");
+type Step = {query:string; restart?:boolean; status?:number; wait?:number; pairs?:string[]; next?:string; more?:boolean; removed?:string[]};
+type Case = {name:string; steps:Step[]; expect?:string[]; error?:string};
+const dir = mkdtempSync(join(tmpdir(), "pairline-"));
+const restart = new Error("restart");
+try {
+  for (const test of fixture("cases") as Case[]) {
+    const waits:number[] = [];
+    const expected = test.steps.flatMap(s => s.wait ? [s.wait] : []);
+    const sleep = async (seconds:number) => { waits.push(seconds); };
+    const send = async (query:string) => {
+      const step = test.steps[0];
+      assert.equal(query, step.query);
+      if (step.restart) { step.restart = false; throw restart; }
+      test.steps.shift();
+      if (step.status) return {status:step.status, wait:step.wait ?? 0};
+      return {status:200, wait:0, page:{
+        pairs:step.pairs!.map(k => pairs[k]),
+        removed:(step.removed ?? []).map(k => ({id:pairs[k].id, reason:"withdrawn"})),
+        nextToken:step.next!, hasMore:step.more ?? false
+      }};
+    };
+    const run = () => sync(join(dir,"feed.db"), send, sleep);
+    if (test.error) await assert.rejects(run, {message:test.error});
+    else {
+      let result:Pair[];
+      if (test.name === "preview") {
+        const response = await preview(send, sleep);
+        assert(response.hasMore);
+        result = response.pairs;
+        for (const pair of result) for (const combo of pair.combinations) {
+          for (const [id, outcome] of Object.entries(combo.positions)) {
+            const contract = pair.contracts[id];
+            console.log(contract.platform, contract.platformId, outcome, combo.status);
+          }
+        }
+      } else {
+        try { result = await run(); }
+        catch (e) { if (e !== restart) throw e; result = await run(); }
+      }
+      assert.deepEqual(result, test.expect!.map(k => pairs[k]));
+    }
+    assert.deepEqual(waits, expected);
+    assert.equal(test.steps.length, 0);
+    console.log(test.name, "passed");
+  }
+} finally {
+  rmSync(dir, {recursive:true, force:true});
+}
