@@ -1,6 +1,6 @@
 {
   "name": "pairline",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build and test a client for Pairline’s matched contract feed.",
   "author": {"name":"Pairline","url":"https://pairline.dev"},
   "homepage":"https://pairline.dev",
@@ -12,6 +12,7 @@
     "longDescription":"Generate a first request or a persistent feed sync in your project’s language. Test withdrawals, pagination and recovery with synthetic data. Live requests run in your application.",
     "developerName":"Pairline",
     "category":"Developer Tools",
+    "capabilities":["Build a verified Pairline API fetch","Test a persistent feed sync offline"],
     "websiteURL":"https://pairline.dev",
     "privacyPolicyURL":"https://pairline.dev/privacy",
     "termsOfServiceURL":"https://pairline.dev/terms",

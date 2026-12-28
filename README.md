@@ -8,7 +8,7 @@ From the project root on macOS or Linux, download the tagged source into a tempo
 
 ```sh
 source_dir=$(mktemp -d)
-git clone --depth 1 --branch v1.0.0 https://github.com/ckoster22/pairline-skill.git "$source_dir/pairline"
+git clone --depth 1 --branch v1.0.1 https://github.com/ckoster22/pairline-skill.git "$source_dir/pairline"
 ```
 
 Choose the command for your agent. These commands leave existing installations alone.
