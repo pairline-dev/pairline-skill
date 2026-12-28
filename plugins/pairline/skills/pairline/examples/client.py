@@ -9,13 +9,20 @@ from urllib.parse import urlencode
 BASE = "status=verified&scope=cross_platform"
 
 
+def request_headers(key, identify):
+    headers = {"Authorization": "Bearer " + key}
+    if identify:
+        headers["User-Agent"] = "Pairline-Example/1"
+    return headers
+
+
 def live(query):
     key = os.environ.get("PAIRLINE_API_KEY")
     if not key:
         raise RuntimeError("Check local Pairline credentials")
     conn = HTTPSConnection("api.pairline.dev", timeout=20)
     try:
-        conn.request("GET", "/v1/pairs?" + query, headers={"Authorization": "Bearer " + key})
+        conn.request("GET", "/v1/pairs?" + query, headers=request_headers(key, os.environ.get("PAIRLINE_IDENTIFY_EXAMPLE") == "1"))
         reply = conn.getresponse()
         body = json.load(reply) if reply.status == 200 else None
         return reply.status, body, int(reply.getheader("Retry-After") or 5)

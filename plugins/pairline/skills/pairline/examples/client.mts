@@ -13,12 +13,18 @@ type Sleep = (seconds:number) => Promise<void>;
 const pause: Sleep = async seconds => { await delay(seconds * 1000); };
 const base = "status=verified&scope=cross_platform";
 
+export function requestHeaders(key:string, identify:boolean):Record<string,string> {
+  const headers:Record<string,string> = {authorization:"Bearer " + key};
+  if (identify) headers["User-Agent"] = "Pairline-Example/1";
+  return headers;
+}
+
 async function live(query:string): Promise<Reply> {
   const key = process.env.PAIRLINE_API_KEY;
   if (!key) throw new Error("Check local Pairline credentials");
   try {
     const res = await fetch("https://api.pairline.dev/v1/pairs?" + query, {
-      headers:{authorization:"Bearer " + key}, redirect:"error", signal:AbortSignal.timeout(20000)
+      headers:requestHeaders(key, process.env.PAIRLINE_IDENTIFY_EXAMPLE === "1"), redirect:"error", signal:AbortSignal.timeout(20000)
     });
     const wait = Number(res.headers.get("retry-after") || 5);
     if (!Number.isInteger(wait) || wait < 0 || wait > 2147483) throw new Error();

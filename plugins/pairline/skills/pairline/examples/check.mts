@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { preview, sync, type Pair } from "./client.mts";
+import { preview, requestHeaders, sync, type Pair } from "./client.mts";
+
+assert.deepEqual(requestHeaders("test", false), {authorization:"Bearer test"});
+assert.deepEqual(requestHeaders("test", true), {authorization:"Bearer test", "User-Agent":"Pairline-Example/1"});
 
 const fixture = (name:string) => JSON.parse(readFileSync(new URL("../fixtures/" + name + ".json", import.meta.url), "utf8"));
 const pairs:Record<string,Pair> = fixture("pairs");

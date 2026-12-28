@@ -1,7 +1,10 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from client import preview, sync
+from client import preview, request_headers, sync
+
+assert request_headers("test", False) == {"Authorization": "Bearer test"}
+assert request_headers("test", True) == {"Authorization": "Bearer test", "User-Agent": "Pairline-Example/1"}
 
 fixtures = Path(__file__).resolve().parents[1] / "fixtures"
 pairs = json.loads((fixtures / "pairs.json").read_text())
