@@ -2,7 +2,7 @@
 
 Build a server-side client for matched prediction markets on Kalshi, Polymarket US and PredictIt. Pairline supplies contract IDs and verified outcomes. Get prices separately.
 
-[Installation instructions](https://github.com/ckoster22/pairline-skill#install)
+[Installation instructions](https://github.com/pairline-dev/pairline-skill#install)
 
 Ask your agent to “Use Pairline to fetch a page of verified matches and show both contract IDs. Run the offline example with sample data.” For continuous sync, ask it to persist checkpoints and test restarts and withdrawals.
 

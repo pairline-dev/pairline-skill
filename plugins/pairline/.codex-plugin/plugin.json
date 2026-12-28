@@ -1,10 +1,10 @@
 {
   "name": "pairline",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Build and test a prediction market API client for verified matches across Kalshi, Polymarket US and PredictIt.",
   "author": {"name":"Pairline","url":"https://pairline.dev"},
   "homepage":"https://pairline.dev",
-  "repository":"https://github.com/ckoster22/pairline-skill",
+  "repository":"https://github.com/pairline-dev/pairline-skill",
   "skills":"./skills/",
   "interface":{
     "displayName":"Pairline",

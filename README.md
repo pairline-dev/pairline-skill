@@ -11,7 +11,7 @@ Choose one method per agent. Every option uses the same skill. Remove any previo
 From your project directory, run the [Skills CLI](https://skills.sh) with Node.js and Git installed. Select your agent and project scope when prompted.
 
 ```sh
-npx skills add ckoster22/pairline-skill --skill pairline
+npx skills add pairline-dev/pairline-skill --skill pairline
 ```
 
 Start a new session and ask “Use Pairline to build a verified prediction market fetch and test it offline.” This also works with agents that read project skills from `.agents/skills/`. For a native plugin, use one of the following options instead.
@@ -19,7 +19,7 @@ Start a new session and ask “Use Pairline to build a verified prediction marke
 ### Codex
 
 ```sh
-codex plugin marketplace add ckoster22/pairline-skill
+codex plugin marketplace add pairline-dev/pairline-skill
 codex plugin add pairline@pairline
 ```
 
@@ -28,7 +28,7 @@ Start a new session and type `$pairline:pairline` followed by your request.
 ### Claude Code
 
 ```sh
-claude plugin marketplace add ckoster22/pairline-skill
+claude plugin marketplace add pairline-dev/pairline-skill
 claude plugin install pairline@pairline
 ```
 
@@ -39,7 +39,7 @@ Start a new session and type `/pairline:pairline` followed by your request.
 Clone once into a fresh directory. Run the following commands from the parent of the clone in a macOS or Linux shell.
 
 ```sh
-git clone --depth 1 --branch v1.2.0 https://github.com/ckoster22/pairline-skill.git
+git clone --depth 1 --branch v1.2.1 https://github.com/pairline-dev/pairline-skill.git
 ```
 
 For **Antigravity**, install the local plugin with the Antigravity CLI. Start a new session and type `/pairline` followed by your request.
@@ -72,7 +72,7 @@ Run either example from the tagged source. Use Python 3.10+ or Node.js 24+. No p
 
 ```sh
 source_dir=$(mktemp -d)
-git clone --depth 1 --branch v1.2.0 https://github.com/ckoster22/pairline-skill.git "$source_dir/pairline"
+git clone --depth 1 --branch v1.2.1 https://github.com/pairline-dev/pairline-skill.git "$source_dir/pairline"
 cd "$source_dir/pairline"
 python3 -B plugins/pairline/skills/pairline/examples/check.py
 node plugins/pairline/skills/pairline/examples/check.mts
