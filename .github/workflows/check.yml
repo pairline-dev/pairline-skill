@@ -15,5 +15,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: python3 skills/pairline/examples/check.py
-      - run: node skills/pairline/examples/check.mts
+      - run: python3 plugins/pairline/skills/pairline/examples/check.py
+      - run: node plugins/pairline/skills/pairline/examples/check.mts

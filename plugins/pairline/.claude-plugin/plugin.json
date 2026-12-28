@@ -1,0 +1,11 @@
+{
+  "name": "pairline",
+  "version": "1.1.0",
+  "description": "Build and test a client for Pairline’s matched contract feed.",
+  "author": {
+    "name": "Pairline",
+    "url": "https://pairline.dev"
+  },
+  "homepage": "https://pairline.dev",
+  "repository": "https://github.com/ckoster22/pairline-skill"
+}

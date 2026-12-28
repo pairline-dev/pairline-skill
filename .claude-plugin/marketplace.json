@@ -1,0 +1,12 @@
+{
+  "name": "pairline",
+  "owner": { "name": "Pairline" },
+  "metadata": { "description": "Coding tools for the Pairline API" },
+  "plugins": [
+    {
+      "name": "pairline",
+      "source": "./plugins/pairline",
+      "description": "Build and test a client for Pairline’s matched contract feed."
+    }
+  ]
+}
