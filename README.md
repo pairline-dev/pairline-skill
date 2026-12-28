@@ -1,10 +1,20 @@
 # Pairline
 
-Build a server-side client for [Pairline](https://pairline.dev) in your project's language. Fetch a verified cross-platform sample or maintain a local view as matches change. The skill includes Python and TypeScript examples and offline tests. Only your application needs access to your account.
+Match prediction markets across Kalshi, Polymarket US and PredictIt with the [Pairline API](https://pairline.dev). Build a server-side client in your project's language. Fetch a verified cross-platform sample or maintain a local view as matches change. The skill includes Python and TypeScript examples and offline tests. Only your application needs access to your account.
 
 ## Install
 
-Run the commands for your agent in a terminal. Use current CLI releases. Both install the same skill from this public repository. If you previously copied the manual skill, keep only one installation active to avoid duplicate matches.
+Choose one method per agent. Every option uses the same skill. Remove any previous manual copy first. A project skill in `.agents/skills/` is shared by several agents. Skip native installs for agents already loading that copy.
+
+### Universal skill
+
+From your project directory, run the [Skills CLI](https://skills.sh) with Node.js and Git installed. Select your agent and project scope when prompted.
+
+```sh
+npx skills add ckoster22/pairline-skill --skill pairline
+```
+
+Start a new session and ask “Use Pairline to build a verified prediction market fetch and test it offline.” This also works with agents that read project skills from `.agents/skills/`. For a native plugin, use one of the following options instead.
 
 ### Codex
 
@@ -24,6 +34,33 @@ claude plugin install pairline@pairline
 
 Start a new session and type `/pairline:pairline` followed by your request.
 
+### Antigravity and Cursor native plugins
+
+Clone once into a fresh directory. Run the following commands from the parent of the clone in a macOS or Linux shell.
+
+```sh
+git clone --depth 1 --branch v1.2.0 https://github.com/ckoster22/pairline-skill.git
+```
+
+For **Antigravity**, install the local plugin with the Antigravity CLI. Start a new session and type `/pairline` followed by your request.
+
+```sh
+agy plugin install "$PWD/pairline-skill/plugins/pairline"
+agy plugin list
+```
+
+For **Cursor**, install the plugin in the local plugins folder and restart Cursor. The copy command stops if a Pairline installation already exists. Ask “Use Pairline to test a verified fetch offline.”
+
+```sh
+mkdir -p "$HOME/.cursor/plugins/local" &&
+  mkdir "$HOME/.cursor/plugins/local/pairline" &&
+  cp -R pairline-skill/plugins/pairline/. "$HOME/.cursor/plugins/local/pairline/"
+```
+
+To load it for one Cursor CLI session without installing a persistent copy, run `agent --plugin-dir "$PWD/pairline-skill/plugins/pairline"`.
+
+These local installs are snapshots. To remove the Antigravity copy, run `agy plugin uninstall pairline`. For Cursor, move the `pairline` directory you created out of `~/.cursor/plugins/local/` and restart Cursor. To update, remove the old copy and repeat the install from a fresh clone of the new release. Move any incomplete Cursor copy aside before retrying.
+
 ### Try either workflow
 
 - Build my first verified Pairline fetch in this project. Show both contract IDs and run an offline test.
@@ -35,7 +72,7 @@ Run either example from the tagged source. Use Python 3.10+ or Node.js 24+. No p
 
 ```sh
 source_dir=$(mktemp -d)
-git clone --depth 1 --branch v1.1.0 https://github.com/ckoster22/pairline-skill.git "$source_dir/pairline"
+git clone --depth 1 --branch v1.2.0 https://github.com/ckoster22/pairline-skill.git "$source_dir/pairline"
 cd "$source_dir/pairline"
 python3 -B plugins/pairline/skills/pairline/examples/check.py
 node plugins/pairline/skills/pairline/examples/check.mts

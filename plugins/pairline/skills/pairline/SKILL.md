@@ -1,6 +1,6 @@
 ---
 name: pairline
-description: Build, test or debug a server-side Pairline REST client for matched prediction market contracts. Use for a first verified cross-platform fetch, a persistent local sync, or recovery from withdrawn matches and expired tokens.
+description: Build, test or debug a server-side Pairline REST client for matched prediction market contracts across Kalshi, Polymarket US and PredictIt. Use for a first verified cross-platform fetch, a persistent local sync, or recovery from withdrawn matches and expired tokens.
 ---
 
 # Pairline
