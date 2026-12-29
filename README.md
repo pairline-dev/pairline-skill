@@ -78,7 +78,7 @@ python3 -B plugins/pairline/skills/pairline/examples/check.py
 node plugins/pairline/skills/pairline/examples/check.mts
 ```
 
-Expect the synthetic Kalshi SAMPLE-FED-DEC25 and PredictIt 00000 contracts and a Gemini Predictions example. Both clients run nine checks. The HTTP transport is replaced by local data. Neither command needs network access. You may copy and adapt the examples and fixtures for your own Pairline integrations.
+Expect the synthetic Kalshi SAMPLE-FED-DEC25 and PredictIt 00000 contracts and a Gemini Predictions example. Both clients run ten checks. The HTTP transport is replaced by local data. Neither command needs network access. You may copy and adapt the examples and fixtures for your own Pairline integrations.
 
 ## Application use
 

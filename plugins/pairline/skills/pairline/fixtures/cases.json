@@ -34,5 +34,8 @@
   {"name":"gemini-expiry","gemini":true,"steps":[
     {"query":"token=g5","status":410},
     {"query":"status=verified&scope=cross_platform&platform=gemini","pairs":["g"],"next":"g6"}
-  ],"expect":["g"]}
+  ],"expect":["g"]},
+  {"name":"mixed-feed","gemini":true,"steps":[
+    {"query":"token=g6","pairs":["a"],"next":"bad"}
+  ],"error":"Unexpected pair in Gemini feed"}
 ]

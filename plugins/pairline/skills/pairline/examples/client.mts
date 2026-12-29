@@ -52,10 +52,16 @@ async function read(query:string, send:Send, sleep:Sleep) {
 
 const queryFor = (gemini:boolean) => base + (gemini ? "&platform=gemini" : "");
 
+function checked(pairs:Pair[], gemini:boolean) {
+  if (gemini && pairs.some(p => !Object.values(p.contracts).some(c => c.platform === "gemini")))
+    throw new Error("Unexpected pair in Gemini feed");
+  return pairs;
+}
+
 export async function preview(send:Send=live, sleep:Sleep=pause, gemini=false) {
   const page = await read(queryFor(gemini) + "&limit=5", send, sleep);
   if (!page) throw new Error("Unexpected preview expiry");
-  return {pairs:page.pairs, hasMore:page.hasMore};
+  return {pairs:checked(page.pairs, gemini), hasMore:page.hasMore};
 }
 
 export async function sync(path:string, send:Send=live, sleep:Sleep=pause, gemini=false):Promise<Pair[]> {
@@ -82,6 +88,7 @@ export async function sync(path:string, send:Send=live, sleep:Sleep=pause, gemin
         reset = true;
         continue;
       }
+      checked(page.pairs, gemini);
       db.exec("BEGIN");
       for (const pair of page.pairs) put.run(pair.id, JSON.stringify(pair));
       for (const item of page.removed) drop.run(item.id);
@@ -90,8 +97,8 @@ export async function sync(path:string, send:Send=live, sleep:Sleep=pause, gemin
       db.exec("COMMIT");
       if (page.hasMore) catchUp = true;
       else if (catchUp) catchUp = false;
-      else return db.prepare("SELECT body FROM stage ORDER BY id").all()
-        .map(row => JSON.parse(row.body as string) as Pair);
+      else return checked(db.prepare("SELECT body FROM stage ORDER BY id").all()
+        .map(row => JSON.parse(row.body as string) as Pair), gemini);
     }
   } finally {
     db.close();

@@ -52,11 +52,17 @@ def query(gemini):
     return BASE + ("&platform=gemini" if gemini else "")
 
 
+def checked(pairs, gemini):
+    if gemini and any(not any(c["platform"] == "gemini" for c in p["contracts"].values()) for p in pairs):
+        raise RuntimeError("Unexpected pair in Gemini feed")
+    return pairs
+
+
 def preview(send=live, sleep=time.sleep, *, gemini=False):
     page = read(query(gemini) + "&limit=5", send, sleep)
     if page is None:
         raise RuntimeError("Unexpected preview expiry")
-    return page["pairs"], page["hasMore"]
+    return checked(page["pairs"], gemini), page["hasMore"]
 
 
 def sync(path, send=live, sleep=time.sleep, *, gemini=False):
@@ -85,7 +91,7 @@ def sync(path, send=live, sleep=time.sleep, *, gemini=False):
                 continue
             token = page["nextToken"]
             with db:
-                for pair in page["pairs"]:
+                for pair in checked(page["pairs"], gemini):
                     db.execute("REPLACE INTO stage VALUES (?,?)", (pair["id"], json.dumps(pair)))
                 for item in page["removed"]:
                     db.execute("DELETE FROM stage WHERE id=?", (item["id"],))
@@ -95,6 +101,7 @@ def sync(path, send=live, sleep=time.sleep, *, gemini=False):
             elif catch_up:
                 catch_up = False
             else:
-                return [json.loads(r[0]) for r in db.execute("SELECT body FROM stage ORDER BY id")]
+                rows = [json.loads(r[0]) for r in db.execute("SELECT body FROM stage ORDER BY id")]
+                return checked(rows, gemini)
     finally:
         db.close()
