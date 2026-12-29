@@ -6,6 +6,8 @@ For a preview use status=verified&scope=cross_platform&limit=5. For a sync omit 
 
 Each pair has two contracts keyed by internal ID. Join each combination's positions by those keys. Use platform and platformId together for external identity. Never infer the reversed outcome. A replacement may remove individual combinations.
 
+The standard feed can return `kalshi`, `polymarket_us`, `predictit` and `gemini`. For Gemini Predictions the contract's `platformId` is its full instrument symbol. The event URL is shared by multiple outcomes. Keep the symbol when displaying or storing a match. To follow only Gemini pairs, start with `status=verified&scope=cross_platform&platform=gemini` and reuse that exact query whenever rebuilding after a 410. Store the pairs and checkpoint in a separate database for that subscription. The default verified cross-platform request already includes Gemini.
+
 ## Sync
 
 1. Start empty. After any successful page send only token with the URL-encoded opaque nextToken. Preserve the last committed checkpoint across restarts.

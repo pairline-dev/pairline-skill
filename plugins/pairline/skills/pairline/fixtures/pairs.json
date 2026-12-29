@@ -95,5 +95,34 @@
         "updatedAt": "2025-11-03T14:09:00Z"
       }
     ]
+  },
+  "gemini": {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "contracts": {
+      "00000000-0000-0000-0000-000000000105": {
+        "platform": "kalshi",
+        "platformId": "SAMPLE-FED-JAN27-C25",
+        "question": "Will the Fed cut rates by exactly 25 basis points in January 2027?",
+        "url": "https://kalshi.com/markets/sample/x/sample?op_market_ticker=SAMPLE-FED-JAN27-C25"
+      },
+      "00000000-0000-0000-0000-000000000106": {
+        "platform": "gemini",
+        "platformId": "GEMI-SAMPLE-FED-CUT25",
+        "question": "Will the Fed cut rates by exactly 25 basis points in January 2027?",
+        "url": "https://www.gemini.com/predictions/SAMPLE/fed-example"
+      }
+    },
+    "combinations": [
+      {
+        "positions": {
+          "00000000-0000-0000-0000-000000000105": "yes",
+          "00000000-0000-0000-0000-000000000106": "no"
+        },
+        "status": "verified",
+        "confidence": "medium",
+        "discoveredAt": "2025-11-03T14:05:00Z",
+        "updatedAt": "2025-11-03T14:09:00Z"
+      }
+    ]
   }
 }

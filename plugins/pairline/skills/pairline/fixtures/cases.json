@@ -1,5 +1,5 @@
 [
-  {"name":"preview","steps":[{"query":"status=verified&scope=cross_platform&limit=5","pairs":["a"],"next":"preview","more":true}],"expect":["a"]},
+  {"name":"preview","steps":[{"query":"status=verified&scope=cross_platform&limit=5","pairs":["a","gemini"],"next":"preview","more":true}],"expect":["a","gemini"]},
   {"name":"sync","steps":[
     {"query":"status=verified&scope=cross_platform","status":429,"wait":2},
     {"query":"status=verified&scope=cross_platform","pairs":["a"],"next":"one+/=","more":true},
@@ -14,9 +14,13 @@
   ],"expect":["a"]},
   {"name":"expired","steps":[
     {"query":"token=six","status":410},
-    {"query":"status=verified&scope=cross_platform","pairs":["b"],"next":"seven","more":true},
+    {"query":"status=verified&scope=cross_platform","pairs":["b","gemini"],"next":"seven","more":true},
     {"query":"token=seven","pairs":[],"next":"eight"},
     {"query":"token=eight","pairs":[],"removed":["b"],"next":"nine"}
+  ],"expect":["gemini"]},
+  {"name":"gemini withdrawal","steps":[
+    {"query":"token=nine","pairs":[],"removed":["gemini"],"next":"ten"},
+    {"query":"token=ten","pairs":[],"next":"eleven"}
   ],"expect":[]},
-  {"name":"unauthorized","steps":[{"query":"token=nine","status":401}],"error":"Check local Pairline credentials"}
+  {"name":"unauthorized","steps":[{"query":"token=eleven","status":401}],"error":"Check local Pairline credentials"}
 ]

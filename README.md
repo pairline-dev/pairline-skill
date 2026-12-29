@@ -1,6 +1,6 @@
 # Pairline
 
-Match prediction markets across Kalshi, Polymarket US and PredictIt with the [Pairline API](https://pairline.dev). Build a server-side client in your project's language. Fetch a verified cross-platform sample or maintain a local view as matches change. The skill includes Python and TypeScript examples and offline tests. Only your application needs access to your account.
+Match prediction markets across Kalshi, Polymarket US, PredictIt and Gemini Predictions with the [Pairline API](https://pairline.dev). Build a server-side client in your project's language. Fetch a verified cross-platform sample or maintain a local view as matches change. The skill includes Python and TypeScript examples and offline tests. Only your application needs access to your account.
 
 ## Install
 
