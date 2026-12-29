@@ -1,8 +1,24 @@
 # Pairline
 
-Match prediction markets across Kalshi, Polymarket US, PredictIt and Gemini Predictions with the [Pairline API](https://pairline.dev). Build a server-side client in your project's language. Fetch a verified cross-platform sample or maintain a local view as matches change. The skill includes Python and TypeScript examples and offline tests. Only your application needs access to your account.
+Match prediction markets across Kalshi, Polymarket US and PredictIt with the [Pairline API](https://pairline.dev). Build a server-side client in your project's language. Fetch a verified cross-platform sample or maintain a local view as matches change. The skill includes Python and TypeScript examples and offline tests. Only your application needs access to your account.
 
 ## Install
+
+### Gemini Predictions candidate · offline only
+
+Gemini support is pending production rollout. The candidate uses the standard paid feed and requires no extra enrollment. To test the synthetic examples in a clean directory, use Python 3.10+ and Node.js 24+. No API key is needed.
+
+```sh
+git clone --no-checkout https://github.com/pairline-dev/pairline-skill.git pairline-candidate
+cd pairline-candidate
+git checkout --detach 83059ad758ded5e4f91dd9a2730ea8d36449f3a9
+python3 -B plugins/pairline/skills/pairline/examples/check.py
+node plugins/pairline/skills/pairline/examples/check.mts
+```
+
+Expect six passing checks, including a Gemini withdrawal. The following marketplace commands use the repository default branch. The tagged install examples use v1.2.2. Neither selects the candidate commit.
+
+### Standard installation
 
 Choose one method per agent. Every option uses the same skill. Remove any previous manual copy first. A project skill in `.agents/skills/` is shared by several agents. Skip native installs for agents already loading that copy.
 
