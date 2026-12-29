@@ -86,7 +86,7 @@ The [client examples](plugins/pairline/skills/pairline/examples) expose preview(
 
 The reference clients optionally identify example traffic. Set `PAIRLINE_IDENTIFY_EXAMPLE=1` on your server to send the fixed `User-Agent` value `Pairline-Example/1` on live API calls. Pairline counts successful requests with that label in aggregate. The label contains no user or device identifier. It is off by default. Leave it off unless the operator opts in.
 
-The default feed includes Gemini Predictions. For just Gemini pairs, use Python `preview(gemini=True)` and `sync("gemini.db", gemini=True)` or TypeScript `preview(undefined, undefined, true)` and `sync("gemini.db", undefined, undefined, true)`. Choose a separate file when changing filters. Keep Gemini-only files away from older clients during rollback. If an older client opened one, rebuild in a new file before publishing results.
+The default feed includes Gemini Predictions. For just Gemini pairs, use the v1.3.0 or later reference clients. Use Python `preview(gemini=True)` and `sync("gemini.db", gemini=True)` or TypeScript `preview(undefined, undefined, true)` and `sync("gemini.db", undefined, undefined, true)`. Choose a separate file when changing filters. Clients before v1.3.0 can silently refill a Gemini-only file with all platforms after token expiry. A pair with no Gemini leg signals a mixed feed. If an older client opened the file, rebuild in a new file before publishing results.
 
 Use a private, writable SQLite file per account and filter set. Serialize calls. Only publish the returned list after sync succeeds. The database holds intermediate state. On failure, mark any old results stale. The examples load the published result into memory.
 
