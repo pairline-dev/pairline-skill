@@ -48,24 +48,33 @@ def read(query, send, sleep):
         sleep(wait)
 
 
-def preview(send=live, sleep=time.sleep):
-    page = read(BASE + "&limit=5", send, sleep)
+def query(gemini):
+    return BASE + ("&platform=gemini" if gemini else "")
+
+
+def preview(send=live, sleep=time.sleep, *, gemini=False):
+    page = read(query(gemini) + "&limit=5", send, sleep)
     if page is None:
         raise RuntimeError("Unexpected preview expiry")
     return page["pairs"], page["hasMore"]
 
 
-def sync(path, send=live, sleep=time.sleep):
+def sync(path, send=live, sleep=time.sleep, *, gemini=False):
     db = sqlite3.connect(path)
     try:
         db.execute("CREATE TABLE IF NOT EXISTS stage(id TEXT PRIMARY KEY, body TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS cursor_state(id INTEGER PRIMARY KEY, token TEXT)")
         row = db.execute("SELECT token FROM cursor_state WHERE id=1").fetchone()
         token = row[0] if row else None
+        with db:
+            db.execute("CREATE TABLE IF NOT EXISTS feed_filter(id INTEGER PRIMARY KEY, query TEXT)")
+            db.execute("INSERT OR IGNORE INTO feed_filter VALUES(1,?)", (BASE if token else query(gemini),))
+            if db.execute("SELECT query FROM feed_filter WHERE id=1").fetchone()[0] != query(gemini):
+                raise RuntimeError("Use a separate database for each filter")
         catch_up = bool(token)
         reset = False
         while True:
-            page = read(urlencode({"token": token}) if token else BASE, send, sleep)
+            page = read(urlencode({"token": token}) if token else query(gemini), send, sleep)
             if page is None:
                 if reset or not token:
                     raise RuntimeError("Repeated expiry")

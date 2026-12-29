@@ -1,6 +1,6 @@
 # Pairline
 
-Build a server-side client for matched prediction markets on Kalshi, Polymarket US and PredictIt. Pairline supplies contract IDs and verified outcomes. Get prices separately.
+Build a server-side client for matched prediction markets on Kalshi, Polymarket US, PredictIt and Gemini Predictions. Pairline supplies contract IDs and verified outcomes. Get prices separately.
 
 [Installation instructions](https://github.com/pairline-dev/pairline-skill#install)
 

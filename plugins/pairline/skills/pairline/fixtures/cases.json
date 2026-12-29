@@ -18,5 +18,21 @@
     {"query":"token=seven","pairs":[],"next":"eight"},
     {"query":"token=eight","pairs":[],"removed":["b"],"next":"nine"}
   ],"expect":[]},
-  {"name":"unauthorized","steps":[{"query":"token=nine","status":401}],"error":"Check local Pairline credentials"}
+  {"name":"unauthorized","steps":[{"query":"token=nine","status":401}],"error":"Check local Pairline credentials"},
+  {"name":"gemini-preview","gemini":true,"steps":[
+    {"query":"status=verified&scope=cross_platform&platform=gemini&limit=5","pairs":["g"],"more":true,"next":"demo"}
+  ],"expect":["g"]},
+  {"name":"gemini-sync","gemini":true,"steps":[
+    {"query":"status=verified&scope=cross_platform&platform=gemini","pairs":["g"],"next":"g1","more":true},
+    {"query":"token=g1","restart":true,"pairs":[],"next":"g2"},
+    {"query":"token=g2","pairs":[],"next":"g3"}
+  ],"expect":["g"]},
+  {"name":"gemini-withdrawal","gemini":true,"steps":[
+    {"query":"token=g3","pairs":[],"removed":["g"],"next":"g4"},
+    {"query":"token=g4","pairs":[],"next":"g5"}
+  ],"expect":[]},
+  {"name":"gemini-expiry","gemini":true,"steps":[
+    {"query":"token=g5","status":410},
+    {"query":"status=verified&scope=cross_platform&platform=gemini","pairs":["g"],"next":"g6"}
+  ],"expect":["g"]}
 ]

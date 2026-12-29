@@ -95,5 +95,34 @@
         "updatedAt": "2025-11-03T14:09:00Z"
       }
     ]
+  },
+  "g": {
+    "id": "00000000-0000-0000-0000-000000000004",
+    "contracts": {
+      "00000000-0000-0000-0000-000000000101": {
+        "platform": "kalshi",
+        "platformId": "SAMPLE-FED-DEC25",
+        "question": "Will the Fed cut rates in December 2025?",
+        "url": "https://kalshi.com/markets/sample/x/sample?op_market_ticker=SAMPLE-FED-DEC25"
+      },
+      "00000000-0000-0000-0000-000000000402": {
+        "platform": "gemini",
+        "platformId": "GEMI-SAMPLEFED-CUT",
+        "question": "Will the Fed cut rates in December 2025?",
+        "url": "https://www.gemini.com/predictions/SAMPLEFED/fed-sample"
+      }
+    },
+    "combinations": [
+      {
+        "positions": {
+          "00000000-0000-0000-0000-000000000101": "yes",
+          "00000000-0000-0000-0000-000000000402": "no"
+        },
+        "status": "verified",
+        "confidence": "high",
+        "discoveredAt": "2025-11-03T14:05:00Z",
+        "updatedAt": "2025-11-03T14:09:00Z"
+      }
+    ]
   }
 }

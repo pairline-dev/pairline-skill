@@ -1,3 +1,4 @@
+import sqlite3
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -30,12 +31,25 @@ def send(query):
 
 with TemporaryDirectory() as folder:
     for case in json.loads((fixtures / "cases.json").read_text()):
+        gemini = case.get("gemini", False)
+        path = Path(folder) / ("gemini.db" if gemini else "feed.db")
         steps = case["steps"]
+        if case["name"] == "resume":
+            # Recreate the v1.2.2 schema with an existing default token.
+            db = sqlite3.connect(path)
+            db.execute("DROP TABLE feed_filter")
+            db.close()
+            try:
+                sync(path, send, lambda _: None, gemini=True)
+            except RuntimeError as error:
+                assert str(error) == "Use a separate database for each filter"
+            else:
+                raise AssertionError("Accepted legacy token for a filtered sync")
         expected = [s["wait"] for s in steps if "wait" in s]
         waits = []
         try:
-            if case["name"] == "preview":
-                result, more = preview(send, waits.append)
+            if case["name"].endswith("preview"):
+                result, more = preview(send, waits.append, gemini=gemini)
                 assert more
                 for pair in result:
                     for combo in pair["combinations"]:
@@ -44,11 +58,18 @@ with TemporaryDirectory() as folder:
                             print(contract["platform"], contract["platformId"], outcome, combo["status"])
             else:
                 try:
-                    result = sync(Path(folder) / "feed.db", send, waits.append)
+                    result = sync(path, send, waits.append, gemini=gemini)
                 except Restart:
-                    result = sync(Path(folder) / "feed.db", send, waits.append)
+                    result = sync(path, send, waits.append, gemini=gemini)
             assert result == [pairs[k] for k in case["expect"]]
         except RuntimeError as error:
             assert str(error) == case["error"]
         assert not steps and waits == expected
         print(case["name"], "passed")
+
+    try:
+        sync(path, send, waits.append, gemini=not gemini)
+    except RuntimeError as error:
+        assert str(error) == "Use a separate database for each filter"
+    else:
+        raise AssertionError("Accepted another filter's checkpoint")

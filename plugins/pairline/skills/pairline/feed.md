@@ -18,3 +18,11 @@ The reference clients optionally identify example traffic. Set `PAIRLINE_IDENTIF
 The examples run one sync cycle at a time. Reuse a private database path for the same feed. Reopening a saved checkpoint conservatively adds a catch-up read. Schedule repeated cycles outside the client. Keep this database private and give it one writer.
 
 You may copy and adapt the included examples and fixtures for your own Pairline integrations. Keep account access and live data use within the [Pairline terms](https://pairline.dev/terms).
+
+## Gemini Predictions
+
+The standard cross-platform feed includes Gemini Predictions. Use `platform=gemini` on the first request to restrict a new sync to pairs containing Gemini. Save its checkpoint separately. Continue with only `token`, including after restart. On expiry rebuild with the original filters. Remove withdrawn IDs normally.
+
+Match the exact `platformId` to the full `instrumentSymbol`. A Gemini link opens an event that can contain several strikes. The question, URL and event ticker alone cannot identify the contract. Pairline supplies no prices.
+
+Store the filter alongside each checkpoint and reject a different filter before sending the token. Older clients do not check this marker. Keep Gemini-only files separate during rollback. If an older client opened one, rebuild it in a fresh file with the current client before publishing results.

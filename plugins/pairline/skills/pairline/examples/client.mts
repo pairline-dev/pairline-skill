@@ -50,24 +50,30 @@ async function read(query:string, send:Send, sleep:Sleep) {
   }
 }
 
-export async function preview(send:Send=live, sleep:Sleep=pause) {
-  const page = await read(base + "&limit=5", send, sleep);
+const queryFor = (gemini:boolean) => base + (gemini ? "&platform=gemini" : "");
+
+export async function preview(send:Send=live, sleep:Sleep=pause, gemini=false) {
+  const page = await read(queryFor(gemini) + "&limit=5", send, sleep);
   if (!page) throw new Error("Unexpected preview expiry");
   return {pairs:page.pairs, hasMore:page.hasMore};
 }
 
-export async function sync(path:string, send:Send=live, sleep:Sleep=pause):Promise<Pair[]> {
+export async function sync(path:string, send:Send=live, sleep:Sleep=pause, gemini=false):Promise<Pair[]> {
   const db = new DatabaseSync(path);
   try {
     db.exec("CREATE TABLE IF NOT EXISTS stage(id TEXT PRIMARY KEY, body TEXT)");
     db.exec("CREATE TABLE IF NOT EXISTS cursor_state(id INTEGER PRIMARY KEY, token TEXT)");
     let token = db.prepare("SELECT token FROM cursor_state WHERE id=1").get()?.token as string | undefined;
+    db.exec("CREATE TABLE IF NOT EXISTS feed_filter(id INTEGER PRIMARY KEY, query TEXT)");
+    db.prepare("INSERT OR IGNORE INTO feed_filter VALUES(1,?)").run(token ? base : queryFor(gemini));
+    if (db.prepare("SELECT query FROM feed_filter WHERE id=1").get()?.query !== queryFor(gemini))
+      throw new Error("Use a separate database for each filter");
     let catchUp = Boolean(token), reset = false;
     const put = db.prepare("REPLACE INTO stage VALUES (?,?)");
     const drop = db.prepare("DELETE FROM stage WHERE id=?");
     const save = db.prepare("REPLACE INTO cursor_state VALUES (1,?)");
     for (;;) {
-      const page = await read(token ? "token=" + encodeURIComponent(token) : base, send, sleep);
+      const page = await read(token ? "token=" + encodeURIComponent(token) : queryFor(gemini), send, sleep);
       if (!page) {
         if (reset || !token) throw new Error("Repeated expiry");
         db.exec("BEGIN; DELETE FROM stage; DELETE FROM cursor_state; COMMIT");
