@@ -6,7 +6,7 @@
     {
       "name": "pairline",
       "source": "./plugins/pairline",
-      "description": "Build and test a client for Pairline’s matched contract feed."
+      "description": "Build and test a client for Pairline’s grouped markets and filtered pairs."
     }
   ]
 }

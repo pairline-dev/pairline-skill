@@ -16,16 +16,24 @@ def request_headers(key, identify):
     return headers
 
 
-def live(query):
+def retry_delay(value):
+    from email.utils import parsedate_to_datetime
+    import math
+    if not value or value.isdigit():
+        return int(value or 5)
+    return max(0, math.ceil(parsedate_to_datetime(value).timestamp() - time.time()))
+
+
+def live(query, *, markets=False):
     key = os.environ.get("PAIRLINE_API_KEY")
     if not key:
         raise RuntimeError("Check local Pairline credentials")
     conn = HTTPSConnection("api.pairline.dev", timeout=20)
     try:
-        conn.request("GET", "/v1/pairs?" + query, headers=request_headers(key, os.environ.get("PAIRLINE_IDENTIFY_EXAMPLE") == "1"))
+        conn.request("GET", ("/v1/markets" if markets else "/v1/pairs") + ("?" + query if query else ""), headers=request_headers(key, os.environ.get("PAIRLINE_IDENTIFY_EXAMPLE") == "1"))
         reply = conn.getresponse()
         body = json.load(reply) if reply.status == 200 else None
-        return reply.status, body, int(reply.getheader("Retry-After") or 5)
+        return reply.status, body, retry_delay(reply.getheader("Retry-After")) if reply.status in (429,503) else 0
     except Exception:
         raise RuntimeError("Pairline request failed") from None
     finally:
@@ -89,6 +97,8 @@ def sync(path, send=live, sleep=time.sleep, *, gemini=False):
                     db.execute("DELETE FROM cursor_state")
                 token, catch_up, reset = None, False, True
                 continue
+            if page["hasMore"] and token == page["nextToken"]:
+                raise ValueError("Non-advancing cursor")
             token = page["nextToken"]
             with db:
                 for pair in checked(page["pairs"], gemini):

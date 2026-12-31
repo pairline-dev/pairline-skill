@@ -73,3 +73,76 @@ with TemporaryDirectory() as folder:
         assert str(error) == "Use a separate database for each filter"
     else:
         raise AssertionError("Accepted another filter's checkpoint")
+
+import markets
+from unittest import TestCase
+
+check = TestCase()
+sample = json.loads((fixtures / "markets.json").read_text())
+group = sample["markets"][0]
+assert len({c["platform"] for c in group["contracts"].values()}) == 4
+assert len(markets.assessments([group])) == 3
+
+
+def replies(*steps):
+    def send(q):
+        expected, response = send.steps.pop(0)
+        assert expected == q
+        if response is None:
+            raise Restart
+        if isinstance(response, int):
+            return response, None, 1
+        return 200, response, 0
+    send.steps = list(steps)
+    return send
+
+
+assert markets.preview(replies(("", sample))) == sample
+with TemporaryDirectory() as folder:
+    path = str(Path(folder) / "markets.db")
+    shared = dict(group, id="m2")
+    assert len(markets.assessments([group, shared])) == 3
+    first = dict(sample, markets=[group, shared], hasMore=True, nextToken="a+/=")
+    resume = "token=a%2B%2F%3D"
+    with check.assertRaises(Restart):
+        markets.sync(path, replies(("", first), (resume, None)))
+    with check.assertRaises(ValueError):
+        markets.sync(path, replies((resume, dict(sample, cutoff=43))))
+    empty = dict(sample, markets=[], nextToken="b", hasMore=True)
+    final = dict(sample, markets=[], removed=[{"id":"m1"}], nextToken="c")
+    waits = []
+    send = replies((resume, 429), (resume, empty), ("token=b", final),
+                   ("token=c", dict(final, removed=[], cutoff=43, nextToken="d")))
+    assert markets.sync(path, send, waits.append) == [shared]
+    assert waits == [1] and not send.steps
+    with check.assertRaisesRegex(RuntimeError, "separate database"):
+        sync(path, replies())
+    updated = dict(shared, assessments=[dict(group["assessments"][0], generation=2)])
+    replacement = dict(sample, markets=[updated], cutoff=44, nextToken="e")
+    assert markets.sync(path, replies(("token=d", replacement), ("token=e", dict(replacement, markets=[])))) == [updated]
+    assert markets.sync(path, replies(("token=e", first), (resume, 410), ("", replacement))) == [updated]
+    legacy = str(Path(folder) / "pairs.db")
+    with check.assertRaises(Restart):
+        sync(legacy, replies(("status=verified&scope=cross_platform", None)))
+    with check.assertRaisesRegex(RuntimeError, "separate database"):
+        markets.sync(legacy, replies())
+print("Grouped preview, restart, cutoff, retries, overlap, removal, expiry and feed isolation passed")
+a = group["assessments"][0]
+new = dict(group, id="other", assessments=[dict(a, generation=2, status="pending")])
+assert len(markets.assessments([new, group])[a["id"]]["markets"]) == 2
+assert len(list(markets.verified([new, group]))) == 2
+with TemporaryDirectory() as directory:
+    path = str(directory) + "/race.db"
+    def race(query):
+        markets.sync(path, replies(("", sample)))
+        return 200, dict(sample, nextToken="older"), 0
+    from unittest import TestCase
+    with TestCase().assertRaisesRegex(RuntimeError, "Concurrent"):
+        markets.sync(path, race)
+same = dict(new, contracts=dict(group["contracts"], c5=group["contracts"]["c1"]),
+            assessments=[dict(a, generation=2, positions={"c1":"yes","c5":"no"})])
+assert len(list(markets.verified([group, same]))) == 2
+with check.assertRaisesRegex(ValueError, "Non-advancing"):
+    markets.sync(":memory:", replies(("", first), (resume, empty), ("token=b", first)))
+with check.assertRaises(ValueError):
+    markets.validate(dict(sample, markets=[dict(group, assessments=[dict(a, generation="1")])]))

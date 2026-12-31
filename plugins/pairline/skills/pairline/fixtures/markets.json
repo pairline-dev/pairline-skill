@@ -1,0 +1,87 @@
+{
+  "markets": [
+    {
+      "id": "m1",
+      "question": "Will Lee win the 2028 election?",
+      "placement": "provisional",
+      "contracts": {
+        "c1": {
+          "platform": "kalshi",
+          "platformId": "EXAMPLE-WIN",
+          "question": "Will Lee win the 2028 election?",
+          "url": "https://example.org/kalshi"
+        },
+        "c2": {
+          "platform": "polymarket_us",
+          "platformId": "example-win",
+          "question": "Will Lee win the 2028 election?",
+          "url": "https://example.org/polymarket_us"
+        },
+        "c3": {
+          "platform": "predictit",
+          "platformId": "00000",
+          "question": "Will Lee win the 2028 election?",
+          "url": "https://example.org/predictit"
+        },
+        "c4": {
+          "platform": "gemini",
+          "platformId": "GEMI-EXAMPLE-WIN",
+          "question": "Will Lee win the 2028 election?",
+          "url": "https://example.org/gemini"
+        }
+      },
+      "affirmative": {
+        "c1": "yes",
+        "c2": "yes",
+        "c3": "yes",
+        "c4": "yes"
+      },
+      "candidates": [],
+      "assessments": [
+        {
+          "id": "a1",
+          "subjectId": "s1",
+          "generation": 1,
+          "positions": {
+            "c1": "yes",
+            "c2": "no"
+          },
+          "status": "verified",
+          "confidence": "high",
+          "discoveredAt": "2026-12-30T12:00:00Z",
+          "updatedAt": "2026-12-30T12:00:00Z"
+        },
+        {
+          "id": "a2",
+          "subjectId": "s2",
+          "generation": 1,
+          "positions": {
+            "c1": "yes",
+            "c3": "no"
+          },
+          "status": "verified",
+          "confidence": "high",
+          "discoveredAt": "2026-12-30T12:00:00Z",
+          "updatedAt": "2026-12-30T12:00:00Z"
+        },
+        {
+          "id": "a3",
+          "subjectId": "s3",
+          "generation": 1,
+          "positions": {
+            "c1": "yes",
+            "c4": "no"
+          },
+          "status": "verified",
+          "confidence": "high",
+          "discoveredAt": "2026-12-30T12:00:00Z",
+          "updatedAt": "2026-12-30T12:00:00Z"
+        }
+      ]
+    }
+  ],
+  "removed": [],
+  "cutoff": 42,
+  "hasMore": false,
+  "nextToken": "sample-markets"
+}
