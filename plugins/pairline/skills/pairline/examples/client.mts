@@ -7,8 +7,8 @@ export type Pair = {
   combinations: {positions:Record<string,string>; status:string; confidence:string}[];
 };
 export type Page = {pairs:Pair[]; removed:{id:string}[]; nextToken:string; hasMore:boolean};
-type Reply = {status:number; page?:Page; wait:number};
-type Send = (query:string) => Promise<Reply>;
+type Reply<T = Page> = {status:number; page?:T; wait:number};
+export type Send<T = Page> = (query:string) => Promise<Reply<T>>;
 type Sleep = (seconds:number) => Promise<void>;
 const pause: Sleep = async seconds => { await delay(seconds * 1000); };
 const base = "status=verified&scope=cross_platform";
@@ -19,16 +19,20 @@ export function requestHeaders(key:string, identify:boolean):Record<string,strin
   return headers;
 }
 
-async function live(query:string): Promise<Reply> {
+const live: Send = query => request<Page>(query, false);
+
+export async function request<T>(query:string, markets:boolean): Promise<Reply<T>> {
   const key = process.env.PAIRLINE_API_KEY;
   if (!key) throw new Error("Check local Pairline credentials");
   try {
-    const res = await fetch("https://api.pairline.dev/v1/pairs?" + query, {
+    const url = markets ? "https://api.pairline.dev/v1/markets" : "https://api.pairline.dev/v1/pairs";
+    const res = await fetch(url + (query ? "?" + query : ""), {
       headers:requestHeaders(key, process.env.PAIRLINE_IDENTIFY_EXAMPLE === "1"), redirect:"error", signal:AbortSignal.timeout(20000)
     });
-    const wait = Number(res.headers.get("retry-after") || 5);
+    const value = [429,503].includes(res.status) && res.headers.get("retry-after") || "5";
+    const wait = /^\d+$/.test(value) ? Number(value) : Math.max(0, Math.ceil((Date.parse(value)-Date.now())/1000));
     if (!Number.isInteger(wait) || wait < 0 || wait > 2147483) throw new Error();
-    if (res.status === 200) return {status:200, page:await res.json() as Page, wait};
+    if (res.status === 200) return {status:200, page:await res.json() as T, wait};
     await res.body?.cancel();
     return {status:res.status, wait};
   } catch {
@@ -36,7 +40,7 @@ async function live(query:string): Promise<Reply> {
   }
 }
 
-async function read(query:string, send:Send, sleep:Sleep) {
+export async function read<T extends {nextToken:string; hasMore:boolean}>(query:string, send:Send<T>, sleep:Sleep=pause) {
   for (let attempt = 0; ; attempt++) {
     const {status,page,wait} = await send(query);
     if (status === 200) {
@@ -88,6 +92,7 @@ export async function sync(path:string, send:Send=live, sleep:Sleep=pause, gemin
         reset = true;
         continue;
       }
+      if (page.hasMore && token === page.nextToken) throw new Error("Non-advancing cursor");
       checked(page.pairs, gemini);
       db.exec("BEGIN");
       for (const pair of page.pairs) put.run(pair.id, JSON.stringify(pair));

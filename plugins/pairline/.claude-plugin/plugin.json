@@ -1,7 +1,7 @@
 {
   "name": "pairline",
-  "version": "1.3.0",
-  "description": "Build and test a prediction market API client for verified matches across Kalshi, Polymarket US, PredictIt and Gemini Predictions.",
+  "version": "1.4.0",
+  "description": "Build and test a grouped prediction market API client for direct assessments across Kalshi, Polymarket US, PredictIt and Gemini Predictions.",
   "author": {
     "name": "Pairline",
     "url": "https://pairline.dev"
